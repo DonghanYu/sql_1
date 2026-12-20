@@ -1,3 +1,16 @@
+-- =============================================================================
+-- ATLAS(Circe) 코호트 생성 SQL 발췌본 — 임시테이블 중간 정리 위치 예시
+--
+-- 이 파일은 전체 SQL이 아니라 필요한 부분만 옮긴 발췌본입니다. 그대로 실행되지
+-- 않습니다. 앞부분(#Codesets 생성, primary_events CTE 시작)과 중간 일부는 생략했고,
+-- 생략한 곳은 "중략" 주석으로 표시했습니다.
+--
+-- 핵심: 각 임시테이블(#Codesets, #inclusion_events, #qualified_events,
+-- #included_events, #cohort_rows, #final_cohort)을 마지막에 한꺼번에 지우지 않고,
+-- 더 이상 쓰지 않는 시점에 바로 TRUNCATE/DROP 합니다.
+-- =============================================================================
+
+-- ... (중략: #Codesets 생성과 primary_events CTE 시작 부분) ...
 (
   select P.person_id, P.start_date, P.end_date, row_number() OVER (PARTITION BY person_id ORDER BY start_date ASC) ordinal, cast(P.visit_occurrence_id as bigint) as visit_occurrence_id
   FROM 
@@ -117,7 +130,7 @@ with cteEndDates (person_id, end_date) AS -- the magic
 			UNION ALL
 		
 
-@@ -150,37 +162,25 @@ cteEnds (person_id, start_date, end_date) AS
+-- ... (중략: 원본 SQL의 cteEndDates 나머지 부분과 cteEnds 시작 부분) ...
 	JOIN cteEndDates e ON c.person_id = e.person_id AND e.end_date >= c.start_date
 	GROUP BY c.person_id, c.start_date
 )
